@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Chess Web</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; }
+    table { border-collapse: collapse; margin: auto; }
+    td {
+      width: 60px; height: 60px; text-align: center; vertical-align: middle;
+      font-size: 36px; cursor: pointer;
+    }
+    .white { background: #eee; }
+    .black { background: #777; color: white; }
+  </style>
+</head>
+<body>
+  <h1>Simple Chess (Web)</h1>
+  <p id="turn">Turn: White</p>
+  <table id="board"></table>
+
+  <script>
+    const boardElement = document.getElementById("board");
+    const turnElement = document.getElementById("turn");
+    let selected = null;
+    let turn = "white";
+
+    const initialBoard = [
+      ["♜","♞","♝","♛","♚","♝","♞","♜"],
+      ["♟","♟","♟","♟","♟","♟","♟","♟"],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["","","","","","","",""],
+      ["♙","♙","♙","♙","♙","♙","♙","♙"],
+      ["♖","♘","♗","♕","♔","♗","♘","♖"]
+    ];
+
+    let board = JSON.parse(JSON.stringify(initialBoard));
+
+    function renderBoard() {
+      boardElement.innerHTML = "";
+      for (let r = 0; r < 8; r++) {
+        const row = document.createElement("tr");
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement("td");
+          cell.textContent = board[r][c];
+          cell.className = (r+c) % 2 === 0 ? "white" : "black";
+          cell.onclick = () => onCellClick(r, c);
+          if (selected && selected[0] === r && selected[1] === c) {
+            cell.style.outline = "3px solid red";
+          }
+          row.appendChild(cell);
+        }
+        boardElement.appendChild(row);
+      }
+    }
+
+    function onCellClick(r, c) {
+      if (selected) {
+        const [sr, sc] = selected;
+        const piece = board[sr][sc];
+        if (piece) {
+          board[r][c] = piece;
+          board[sr][sc] = "";
+          turn = (turn === "white") ? "black" : "white";
+          turnElement.textContent = "Turn: " + turn.charAt(0).toUpperCase() + turn.slice(1);
+        }
+        selected = null;
+      } else {
+        if (board[r][c] !== "") selected = [r, c];
+      }
+      renderBoard();
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
